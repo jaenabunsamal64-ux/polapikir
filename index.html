@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuesioner Pola Pikir Murid — Deep Learning, Koding & AI</title>
+<style>
+  :root{
+    --ink:#1c2430;
+    --paper:#f6f4ee;
+    --panel:#ffffff;
+    --line:#dcd6c8;
+    --navy:#1f3d3a;
+    --navy-deep:#12211f;
+    --gold:#b8863b;
+    --gold-soft:#e9d9b8;
+    --a-color:#2f6f6b;
+    --b-color:#b8863b;
+    --c-color:#7a4a8f;
+    --danger:#a4342a;
+    --radius:10px;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sans{ font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif; }
+
+  header.top{
+    background:var(--navy-deep);
+    color:#f2ede1;
+    padding:22px 20px 18px;
+    border-bottom:4px solid var(--gold);
+  }
+  header.top .eyebrow{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold-soft);
+    margin:0 0 6px;
+  }
+  header.top h1{
+    margin:0;
+    font-size:1.6rem;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  header.top p.sub{
+    margin:6px 0 0;
+    color:#cfd9d2;
+    font-size:.95rem;
+    max-width:640px;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:0;
+    background:var(--navy);
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  nav.tabs button{
+    flex:1;
+    padding:13px 10px;
+    background:transparent;
+    border:none;
+    color:#d7e0da;
+    font-size:.88rem;
+    letter-spacing:.03em;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  nav.tabs button.active{
+    background:var(--paper);
+    color:var(--navy-deep);
+    font-weight:700;
+    border-bottom:3px solid var(--gold);
+  }
+
+  main{max-width:820px;margin:0 auto;padding:22px 18px 80px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 20px 22px;
+    margin-bottom:18px;
+  }
+  .panel h2{
+    font-size:1.1rem;
+    margin:0 0 4px;
+    color:var(--navy-deep);
+  }
+  .panel .indikator{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:.82rem;
+    color:#5c6b62;
+    margin:0 0 16px;
+  }
+
+  label.field{display:block;margin-bottom:12px;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.9rem;}
+  label.field span{display:block;margin-bottom:4px;color:#4a4436;font-weight:600;}
+  input[type=text], input[type=date]{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:.95rem;
+    background:#fffdf8;
+  }
+
+  .identity-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;}
+  @media (max-width:560px){ .identity-grid{grid-template-columns:1fr;} }
+
+  table.likert{width:100%;border-collapse:collapse;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.85rem;}
+  table.likert th{
+    font-weight:600;
+    color:#5c6b62;
+    text-align:center;
+    padding:4px 2px 10px;
+    font-size:.72rem;
+    letter-spacing:.03em;
+  }
+  table.likert th.stmt-head{text-align:left;}
+  table.likert td{padding:10px 4px;border-top:1px solid var(--line);vertical-align:middle;}
+  table.likert td.stmt{text-align:left;padding-right:10px;}
+  table.likert td.num{color:#8a8271;width:22px;font-variant-numeric:tabular-nums;}
+  table.likert td.opt{text-align:center;width:38px;}
+  table.likert tr.rev td.stmt{font-style:italic;}
+  table.likert .rev-mark{color:var(--danger);font-weight:700;font-size:.75em;}
+  input[type=radio]{width:17px;height:17px;accent-color:var(--navy);cursor:pointer;}
+
+  textarea{
+    width:100%;
+    min-height:70px;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:inherit;
+    font-size:.95rem;
+    background:#fffdf8;
+    resize:vertical;
+  }
+  .open-q{margin-bottom:16px;}
+  .open-q p{font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.9rem;font-weight:600;margin:0 0 6px;color:#4a4436;}
+
+  .btn{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    display:inline-block;
+    background:var(--navy-deep);
+    color:#f6f4ee;
+    border:none;
+    padding:12px 22px;
+    border-radius:7px;
+    font-size:.95rem;
+    font-weight:700;
+    letter-spacing:.02em;
+    cursor:pointer;
+  }
+  .btn.gold{background:var(--gold);color:#2b2312;}
+  .btn.outline{background:transparent;color:var(--navy-deep);border:1.5px solid var(--navy-deep);}
+  .btn.small{padding:8px 14px;font-size:.82rem;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+
+  .warn{
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    font-size:.85rem;
+    color:var(--danger);
+    margin-top:10px;
+    display:none;
+  }
+
+  /* Hasil / peta konsep */
+  .result-head{text-align:center;margin-bottom:6px;}
+  .result-head .name{font-size:1.3rem;color:var(--navy-deep);margin:0;}
+  .result-head .meta{font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;color:#7a7361;font-size:.85rem;}
+  .legend-row{display:flex;justify-content:center;gap:22px;margin:14px 0 8px;flex-wrap:wrap;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.82rem;}
+  .legend-row .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;}
+  .score-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+  @media (max-width:560px){.score-cards{grid-template-columns:1fr;}}
+  .score-card{border:1px solid var(--line);border-radius:8px;padding:12px 12px 10px;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;}
+  .score-card .label{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:#7a7361;}
+  .score-card .value{font-size:1.6rem;font-weight:700;margin:2px 0;}
+  .score-card .cat{font-size:.82rem;font-weight:600;}
+  .cat-need{color:var(--danger);}
+  .cat-dev{color:var(--b-color);}
+  .cat-mature{color:var(--a-color);}
+
+  footer.note{font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.78rem;color:#8a8271;text-align:center;margin-top:26px;}
+
+  /* Guru view */
+  .drop{
+    border:2px dashed var(--line);
+    border-radius:10px;
+    padding:26px 16px;
+    text-align:center;
+    font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    color:#6b6455;
+    background:#fffdf8;
+    cursor:pointer;
+  }
+  .drop.drag{border-color:var(--gold);background:var(--gold-soft);}
+  table.recap{width:100%;border-collapse:collapse;font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;font-size:.82rem;margin-top:16px;}
+  table.recap th{background:var(--navy-deep);color:#f2ede1;text-align:left;padding:8px 8px;position:sticky;top:44px;}
+  table.recap td{padding:7px 8px;border-bottom:1px solid var(--line);}
+  table.recap tr:nth-child(even) td{background:#fbf9f3;}
+  .recap-wrap{overflow-x:auto;}
+  .empty-state{font-family:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;color:#8a8271;text-align:center;padding:20px 10px;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:700;}
+  .pill-need{background:#f4dfdb;color:var(--danger);}
+  .pill-dev{background:#f2e6cf;color:#8a5f16;}
+  .pill-mature{background:#dbeae7;color:var(--a-color);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow sans">Kuesioner Digital</p>
+  <h1>Pola Pikir Murid</h1>
+  <p class="sub">Pembelajaran Mendalam, Koding, dan Kecerdasan Artifisial (AI) — Jenjang SMA</p>
+</header>
+
+<nav class="tabs">
+  <button id="tab-murid-btn" class="active" onclick="showView('murid')">📝 Isi Kuesioner (Murid)</button>
+  <button id="tab-guru-btn" onclick="showView('guru')">📊 Rekap Guru</button>
+</nav>
+
+<main>
+
+  <!-- ============ VIEW MURID ============ -->
+  <section id="view-murid" class="view active">
+
+    <div id="form-wrap">
+      <div class="panel">
+        <h2>Petunjuk Pengisian</h2>
+        <p class="indikator" style="font-size:.88rem;line-height:1.6;">
+          Bacalah setiap pernyataan dengan saksama, lalu pilih jawaban yang paling sesuai dengan dirimu.
+          Tidak ada jawaban benar atau salah — isilah sesuai kondisi yang sebenarnya kamu alami dan rasakan.
+          <br><b>STS</b>=Sangat Tidak Setuju · <b>TS</b>=Tidak Setuju · <b>N</b>=Netral · <b>S</b>=Setuju · <b>SS</b>=Sangat Setuju
+        </p>
+        <div class="identity-grid">
+          <label class="field"><span>Nama</span><input type="text" id="f-nama" required></label>
+          <label class="field"><span>Kelas / Jurusan</span><input type="text" id="f-kelas" required></label>
+          <label class="field"><span>Sekolah</span><input type="text" id="f-sekolah"></label>
+          <label class="field"><span>Tanggal Pengisian</span><input type="date" id="f-tanggal"></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Bagian A — Pola Pikir Pembelajaran Mendalam</h2>
+        <p class="indikator">Growth mindset, orientasi belajar bermakna, rasa ingin tahu, ketekunan (grit), kesadaran metakognitif.</p>
+        <div id="sect-A"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Bagian B — Pola Pikir Koding</h2>
+        <p class="indikator">Computational thinking, sikap terhadap kesalahan/debugging, kepercayaan diri mencoba, motivasi eksplorasi mandiri, kolaborasi.</p>
+        <div id="sect-B"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Bagian C — Pola Pikir terhadap Kecerdasan Artifisial (AI)</h2>
+        <p class="indikator">Peran AI sebagai alat bantu, sikap kritis dan etis, kesadaran akan keterbatasan AI, kesiapan beradaptasi.</p>
+        <div id="sect-C"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Bagian D — Pertanyaan Terbuka (Opsional)</h2>
+        <div class="open-q">
+          <p>1. Menurutmu, apa perbedaan antara "belajar dengan memahami" dan "belajar dengan menghafal"?</p>
+          <textarea id="f-open1"></textarea>
+        </div>
+        <div class="open-q">
+          <p>2. Ceritakan pengalamanmu ketika program yang kamu buat mengalami error. Apa yang kamu lakukan?</p>
+          <textarea id="f-open2"></textarea>
+        </div>
+        <div class="open-q">
+          <p>3. Menurutmu, apa batasan penggunaan AI dalam belajar yang penting untuk dijaga?</p>
+          <textarea id="f-open3"></textarea>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="btn-row">
+          <button class="btn gold" onclick="submitForm()">Kirim &amp; Lihat Peta Konsep →</button>
+        </div>
+        <p class="warn" id="warn-msg">Mohon lengkapi Nama, Kelas, dan semua pernyataan A–C terlebih dahulu.</p>
+      </div>
+    </div>
+
+    <!-- HASIL -->
+    <div id="result-wrap" style="display:none;">
+      <div class="panel" id="result-panel"></div>
+      <div class="panel">
+        <h2>Simpan &amp; Kirim ke Guru</h2>
+        <p class="indikator">Unduh file hasil ini (format .json kecil), lalu kirim ke gurumu (WhatsApp/email/Classroom). Guru akan mengimpornya di tab "Rekap Guru" untuk melihat rekap satu kelas.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="downloadResultJSON()">⬇ Unduh Hasil (untuk Guru)</button>
+          <button class="btn outline" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
+          <button class="btn outline" onclick="resetForm()">✎ Isi Ulang / Murid Lain</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ VIEW GURU ============ -->
+  <section id="view-guru" class="view">
+    <div class="panel">
+      <h2>Impor Hasil Murid</h2>
+      <p class="indikator">Kumpulkan file .json yang diunduh setiap murid, lalu pilih/seret semuanya sekaligus di sini. Semua diproses langsung di perangkatmu (tidak diunggah ke server mana pun).</p>
+      <div class="drop" id="dropzone" onclick="document.getElementById('file-input').click()">
+        📂 Klik untuk pilih file, atau seret beberapa file .json ke sini sekaligus
+      </div>
+      <input type="file" id="file-input" accept=".json" multiple style="display:none">
+    </div>
+
+    <div class="panel" id="guru-summary" style="display:none;"></div>
+
+    <div class="panel">
+      <h2>Rekap Kelas <span id="jumlah-murid" class="sans" style="font-size:.8rem;color:#7a7361;"></span></h2>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="btn small" onclick="downloadCSV()" id="btn-csv" disabled>⬇ Unduh Rekap (Excel/CSV)</button>
+        <button class="btn small outline" onclick="clearGuruData()" id="btn-clear" disabled>🗑 Kosongkan Rekap</button>
+      </div>
+      <div class="recap-wrap">
+        <table class="recap" id="recap-table" style="display:none;">
+          <thead><tr>
+            <th>Nama</th><th>Kelas</th><th>Sekolah</th><th>Tanggal</th>
+            <th>Skor A</th><th>Kategori A</th>
+            <th>Skor B</th><th>Kategori B</th>
+            <th>Skor C</th><th>Kategori C</th>
+          </tr></thead>
+          <tbody id="recap-body"></tbody>
+        </table>
+        <p class="empty-state" id="recap-empty">Belum ada data. Impor file hasil murid untuk mulai membangun rekap kelas.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="note">Dibuat dari Kuesioner Pola Pikir Murid — data disimpan lokal di perangkat, tidak dikirim ke server mana pun.</footer>
+
+<script>
+/* ================= DATA KUESIONER ================= */
+const SECTIONS = {
+  A: {
+    title: "Bagian A",
+    color: "#2f6f6b",
+    items: [
+      "Saya percaya kemampuan saya dalam belajar bisa terus berkembang jika saya berusaha.",
+      "Saya lebih suka memahami konsep secara mendalam daripada sekadar menghafal untuk ujian.",
+      "Ketika menemui materi yang sulit, saya mencoba mencari cara lain untuk memahaminya, bukan langsung menyerah.",
+      "Saya sering bertanya \u201cmengapa\u201d suatu konsep bisa terjadi, bukan hanya \u201capa\u201d konsepnya.",
+      "Setelah belajar sesuatu, saya biasa merefleksikan apa yang sudah saya pahami dan apa yang belum.",
+      "Saya merasa kesalahan adalah bagian normal dari proses belajar.",
+      "Saya suka mengaitkan materi baru dengan hal yang sudah saya ketahui sebelumnya.",
+      "Saya tetap semangat belajar meskipun nilai saya belum sesuai harapan.",
+      "Saya cenderung menghafal rumus atau jawaban tanpa memahami maksudnya, asal bisa menjawab soal.",
+      "Saya mengatur cara belajar saya sendiri, misalnya membuat jadwal atau target belajar."
+    ],
+    reverse: [9] // index 1-based dari item ke-9 dalam bagian ini
+  },
+  B: {
+    title: "Bagian B",
+    color: "#b8863b",
+    items: [
+      "Saya melihat diri saya sebagai orang yang bisa memecahkan masalah menggunakan coding, bukan hanya menghafal sintaks program.",
+      "Saat mengerjakan program, saya terbiasa memecah masalah besar menjadi langkah-langkah kecil sebelum menulis kode.",
+      "Saya percaya diri mencoba kode baru meski belum yakin hasilnya akan benar.",
+      "Saat program saya mengalami error, saya menganggapnya sebagai petunjuk untuk belajar, bukan tanda kegagalan.",
+      "Saya suka membuat proyek coding sendiri di luar tugas sekolah.",
+      "Saya merasa nyaman bertanya atau berdiskusi kode dengan teman ketika saya kesulitan.",
+      "Saya bisa menjelaskan logika program yang saya buat kepada orang lain.",
+      "Saya sering menyalin (copy-paste) kode dari internet tanpa memahami cara kerjanya.",
+      "Saya menikmati proses mencoba-coba (trial and error) saat coding.",
+      "Saya merasa coding adalah keterampilan yang bisa saya kuasai dengan latihan, bukan bakat bawaan."
+    ],
+    reverse: [8]
+  },
+  C: {
+    title: "Bagian C",
+    color: "#7a4a8f",
+    items: [
+      "Saya memahami bahwa AI adalah alat bantu untuk berpikir, bukan pengganti proses berpikir saya.",
+      "Saya memeriksa ulang jawaban dari AI sebelum saya mempercayainya sepenuhnya.",
+      "Saya menyadari bahwa AI bisa memberikan jawaban yang salah atau bias.",
+      "Saya menggunakan AI untuk membantu memahami materi, bukan hanya untuk menyelesaikan tugas dengan cepat.",
+      "Saya sadar pentingnya mencantumkan sumber ketika menggunakan hasil dari AI.",
+      "Saya sering menyalin jawaban dari AI secara langsung tanpa memeriksa kebenarannya.",
+      "Saya merasa optimis bahwa AI dapat membantu saya belajar lebih baik.",
+      "Saya khawatir terlalu sering menggunakan AI akan membuat saya malas berpikir sendiri.",
+      "Saya bisa membedakan kapan sebaiknya saya menggunakan AI dan kapan saya harus berpikir sendiri tanpa bantuan AI.",
+      "Saya merasa siap beradaptasi dengan perkembangan teknologi AI yang terus berubah."
+    ],
+    reverse: [6]
+  }
+};
+const SCALE = [
+  {v:1,label:"STS"},{v:2,label:"TS"},{v:3,label:"N"},{v:4,label:"S"},{v:5,label:"SS"}
+];
+const SECTION_NAMES = {A:"Pembelajaran Mendalam", B:"Koding", C:"Kecerdasan Artifisial (AI)"};
+
+/* ================= BUILD FORM ================= */
+function buildSection(key){
+  const data = SECTIONS[key];
+  let html = '<table class="likert"><thead><tr><th class="stmt-head">Pernyataan</th>';
+  SCALE.forEach(s=> html += `<th>${s.label}<br>${s.v}</th>`);
+  html += '</tr></thead><tbody>';
+  data.items.forEach((text,idx)=>{
+    const n = idx+1;
+    const isRev = data.reverse.includes(n);
+    html += `<tr class="${isRev?'rev':''}"><td class="num">${n}.</td><td class="stmt">${text}${isRev?' <span class="rev-mark">(R)</span>':''}</td>`;
+    SCALE.forEach(s=>{
+      html += `<td class="opt"><input type="radio" name="${key}-${n}" value="${s.v}" required></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('sect-'+key).innerHTML = html;
+}
+['A','B','C'].forEach(buildSection);
+document.getElementById('f-tanggal').valueAsDate = new Date();
+
+/* ================= VIEW SWITCH ================= */
+function showView(name){
+  document.getElementById('view-murid').classList.toggle('active', name==='murid');
+  document.getElementById('view-guru').classList.toggle('active', name==='guru');
+  document.getElementById('tab-murid-btn').classList.toggle('active', name==='murid');
+  document.getElementById('tab-guru-btn').classList.toggle('active', name==='guru');
+  if(name==='guru') renderGuruTable();
+}
+
+/* ================= SCORING ================= */
+function computeSection(key){
+  const data = SECTIONS[key];
+  let sum = 0, answered = 0;
+  for(let n=1;n<=10;n++){
+    const sel = document.querySelector(`input[name="${key}-${n}"]:checked`);
+    if(!sel) continue;
+    answered++;
+    let v = parseInt(sel.value,10);
+    if(data.reverse.includes(n)) v = 6 - v;
+    sum += v;
+  }
+  return {answered, avg: answered? sum/10 : null}; // divide by 10 total items per doc's rule
+}
+function category(avg){
+  if(avg==null) return {label:"—", cls:""};
+  if(avg <= 2.33) return {label:"Perlu Pendampingan", cls:"cat-need", pill:"pill-need"};
+  if(avg <= 3.67) return {label:"Berkembang", cls:"cat-dev", pill:"pill-dev"};
+  return {label:"Mandiri / Matang", cls:"cat-mature", pill:"pill-mature"};
+}
+
+/* ================= SUBMIT ================= */
+let lastResult = null;
+
+function submitForm(){
+  const nama = document.getElementById('f-nama').value.trim();
+  const kelas = document.getElementById('f-kelas').value.trim();
+  const scoreA = computeSection('A');
+  const scoreB = computeSection('B');
+  const scoreC = computeSection('C');
+  const complete = nama && kelas && scoreA.answered===10 && scoreB.answered===10 && scoreC.answered===10;
+  if(!complete){
+    document.getElementById('warn-msg').style.display='block';
+    document.getElementById('warn-msg').scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  document.getElementById('warn-msg').style.display='none';
+
+  const result = {
+    nama, kelas,
+    sekolah: document.getElementById('f-sekolah').value.trim(),
+    tanggal: document.getElementById('f-tanggal').value,
+    scoreA: +scoreA.avg.toFixed(2),
+    scoreB: +scoreB.avg.toFixed(2),
+    scoreC: +scoreC.avg.toFixed(2),
+    open1: document.getElementById('f-open1').value.trim(),
+    open2: document.getElementById('f-open2').value.trim(),
+    open3: document.getElementById('f-open3').value.trim(),
+    submittedAt: new Date().toISOString()
+  };
+  lastResult = result;
+  saveLocal(result);
+  renderResult(result);
+  document.getElementById('form-wrap').style.display='none';
+  document.getElementById('result-wrap').style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function resetForm(){
+  document.getElementById('form-wrap').style.display='block';
+  document.getElementById('result-wrap').style.display='none';
+  document.querySelectorAll('#sect-A input, #sect-B input, #sect-C input').forEach(i=>i.checked=false);
+  ['f-nama','f-kelas','f-sekolah','f-open1','f-open2','f-open3'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-tanggal').valueAsDate = new Date();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= RADAR CHART (peta konsep) ================= */
+function radarSVG(scores, size=300){
+  const dims = [
+    {key:'A', label:'A · Belajar', color: SECTIONS.A.color},
+    {key:'B', label:'B · Koding', color: SECTIONS.B.color},
+    {key:'C', label:'C · AI', color: SECTIONS.C.color}
+  ];
+  const cx = size/2, cy = size/2 + 6, R = size/2 - 58;
+  const maxV = 5;
+  function pt(i, val){
+    const angle = -Math.PI/2 + i*(2*Math.PI/3);
+    const r = (val/maxV)*R;
+    return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+  }
+  let rings = '';
+  [1,2,3,4,5].forEach(step=>{
+    const r = (step/maxV)*R;
+    let pts = [];
+    for(let i=0;i<3;i++){
+      const angle = -Math.PI/2 + i*(2*Math.PI/3);
+      pts.push((cx + r*Math.cos(angle)).toFixed(1)+','+(cy + r*Math.sin(angle)).toFixed(1));
+    }
+    rings += `<polygon points="${pts.join(' ')}" fill="none" stroke="#d8d2c2" stroke-width="1"/>`;
+  });
+  let axes = '', labels = '';
+  dims.forEach((d,i)=>{
+    const [x,y] = pt(i, maxV);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#d8d2c2" stroke-width="1"/>`;
+    const lx = cx + (R+34)*Math.cos(-Math.PI/2 + i*(2*Math.PI/3));
+    const ly = cy + (R+34)*Math.sin(-Math.PI/2 + i*(2*Math.PI/3));
+    labels += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="12.5" font-family="Avenir Next, sans-serif" font-weight="700" fill="${d.color}">${d.label}</text>`;
+  });
+  const vals = [scores.A, scores.B, scores.C];
+  let poly = [];
+  let dots = '';
+  dims.forEach((d,i)=>{
+    const v = vals[i] || 0;
+    const [x,y] = pt(i, v);
+    poly.push(x.toFixed(1)+','+y.toFixed(1));
+    dots += `<circle cx="${x}" cy="${y}" r="4.5" fill="${d.color}" stroke="#fff" stroke-width="1.5"/>`;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="auto" style="max-width:340px;display:block;margin:0 auto;">
+    ${rings}${axes}
+    <polygon points="${poly.join(' ')}" fill="#1f3d3a" fill-opacity="0.18" stroke="#1f3d3a" stroke-width="2"/>
+    ${dots}
+    ${labels}
+  </svg>`;
+}
+
+function scoreCardHTML(letter, val){
+  const cat = category(val);
+  return `<div class="score-card">
+    <div class="label">Bagian ${letter} — ${SECTION_NAMES[letter]}</div>
+    <div class="value">${val.toFixed(2)} <span style="font-size:.9rem;color:#8a8271;">/ 5.00</span></div>
+    <div class="cat ${cat.cls}">${cat.label}</div>
+  </div>`;
+}
+
+function renderResult(r){
+  const svg = radarSVG({A:r.scoreA, B:r.scoreB, C:r.scoreC});
+  document.getElementById('result-panel').innerHTML = `
+    <div class="result-head">
+      <p class="name">Peta Konsep Pola Pikir — ${r.nama}</p>
+      <p class="meta sans">${r.kelas}${r.sekolah? ' · '+r.sekolah:''} · ${r.tanggal||''}</p>
+    </div>
+    ${svg}
+    <div class="score-cards">
+      ${scoreCardHTML('A', r.scoreA)}
+      ${scoreCardHTML('B', r.scoreB)}
+      ${scoreCardHTML('C', r.scoreC)}
+    </div>
+    <p class="sans" style="font-size:.8rem;color:#8a8271;text-align:center;margin-top:16px;">
+      Skala kategori — Perlu Pendampingan: 1.00–2.33 · Berkembang: 2.34–3.67 · Mandiri/Matang: 3.68–5.00
+    </p>
+  `;
+}
+
+/* ================= LOCAL STORAGE (per perangkat) ================= */
+function saveLocal(result){
+  try{
+    const key='kpm_responses';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push(result);
+    localStorage.setItem(key, JSON.stringify(arr));
+  }catch(e){ /* localStorage tidak tersedia, tetap bisa lanjut unduh manual */ }
+}
+
+function downloadResultJSON(){
+  if(!lastResult) return;
+  const blob = new Blob([JSON.stringify(lastResult, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = (lastResult.nama||'murid').replace(/[^a-z0-9]+/gi,'_');
+  a.href = url;
+  a.download = `hasil_${safeName}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ================= GURU: IMPORT & REKAP ================= */
+let guruData = [];
+try{ guruData = JSON.parse(localStorage.getItem('kpm_guru_recap')||'[]'); }catch(e){ guruData=[]; }
+
+function persistGuru(){
+  try{ localStorage.setItem('kpm_guru_recap', JSON.stringify(guruData)); }catch(e){}
+}
+
+function addGuruEntries(entries){
+  entries.forEach(e=>{
+    // hindari duplikat berdasar nama+kelas+submittedAt
+    const dup = guruData.find(g=>g.nama===e.nama && g.kelas===e.kelas && g.submittedAt===e.submittedAt);
+    if(!dup) guruData.push(e);
+  });
+  persistGuru();
+  renderGuruTable();
+}
+
+document.getElementById('file-input').addEventListener('change', function(e){
+  handleFiles(e.target.files);
+  e.target.value = '';
+});
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('drag'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('drag');
+  handleFiles(e.dataTransfer.files);
+});
+
+function handleFiles(fileList){
+  const files = Array.from(fileList).filter(f=>f.name.endsWith('.json'));
+  if(!files.length) return;
+  let pending = files.length;
+  const collected = [];
+  files.forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(data.nama && data.scoreA!=null) collected.push(data);
+      }catch(err){ /* lewati file rusak */ }
+      pending--;
+      if(pending===0) addGuruEntries(collected);
+    };
+    reader.readAsText(f);
+  });
+}
+
+function renderGuruTable(){
+  const tbody = document.getElementById('recap-body');
+  const table = document.getElementById('recap-table');
+  const empty = document.getElementById('recap-empty');
+  const btnCsv = document.getElementById('btn-csv');
+  const btnClear = document.getElementById('btn-clear');
+  const summary = document.getElementById('guru-summary');
+  const jumlah = document.getElementById('jumlah-murid');
+
+  if(!guruData.length){
+    table.style.display='none'; empty.style.display='block';
+    btnCsv.disabled = true; btnClear.disabled = true;
+    summary.style.display='none';
+    jumlah.textContent = '';
+    return;
+  }
+  table.style.display='table'; empty.style.display='none';
+  btnCsv.disabled = false; btnClear.disabled = false;
+  jumlah.textContent = `(${guruData.length} murid)`;
+
+  tbody.innerHTML = guruData.map(g=>{
+    const ca = category(g.scoreA), cb = category(g.scoreB), cc = category(g.scoreC);
+    return `<tr>
+      <td>${escapeHtml(g.nama)}</td><td>${escapeHtml(g.kelas)}</td><td>${escapeHtml(g.sekolah||'')}</td><td>${g.tanggal||''}</td>
+      <td>${g.scoreA.toFixed(2)}</td><td><span class="pill ${ca.pill}">${ca.label}</span></td>
+      <td>${g.scoreB.toFixed(2)}</td><td><span class="pill ${cb.pill}">${cb.label}</span></td>
+      <td>${g.scoreC.toFixed(2)}</td><td><span class="pill ${cc.pill}">${cc.label}</span></td>
+    </tr>`;
+  }).join('');
+
+  // rata-rata kelas
+  const avg = k => guruData.reduce((s,g)=>s+g[k],0)/guruData.length;
+  const avgA = avg('scoreA'), avgB = avg('scoreB'), avgC = avg('scoreC');
+  summary.style.display='block';
+  summary.innerHTML = `
+    <h2>Peta Konsep Rata-rata Kelas</h2>
+    ${radarSVG({A:avgA,B:avgB,C:avgC})}
+    <div class="score-cards">
+      ${scoreCardHTML('A', avgA)}
+      ${scoreCardHTML('B', avgB)}
+      ${scoreCardHTML('C', avgC)}
+    </div>
+  `;
+}
+
+function clearGuruData(){
+  if(!confirm('Kosongkan seluruh rekap yang tersimpan di perangkat ini? File hasil murid yang sudah diunduh tidak akan hilang.')) return;
+  guruData = [];
+  persistGuru();
+  renderGuruTable();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function downloadCSV(){
+  if(!guruData.length) return;
+  const header = ['Nama','Kelas','Sekolah','Tanggal','Skor A','Kategori A','Skor B','Kategori B','Skor C','Kategori C','Jawaban Terbuka 1','Jawaban Terbuka 2','Jawaban Terbuka 3'];
+  const rows = guruData.map(g=>[
+    g.nama, g.kelas, g.sekolah||'', g.tanggal||'',
+    g.scoreA.toFixed(2), category(g.scoreA).label,
+    g.scoreB.toFixed(2), category(g.scoreB).label,
+    g.scoreC.toFixed(2), category(g.scoreC).label,
+    g.open1||'', g.open2||'', g.open3||''
+  ]);
+  const csv = [header, ...rows].map(r=>r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'rekap_pola_pikir_murid.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+function csvEscape(v){
+  v = String(v==null?'':v);
+  if(/[",\n\r]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
+  return v;
+}
+
+renderGuruTable();
+</script>
+</body>
+</html>
